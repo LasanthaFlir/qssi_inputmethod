@@ -1,0 +1,251 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// ============================================================
+// QnnMoonshine — On-device speech recognizer for LatinIME
+//
+// Source layout (mirrored from QNN_VoiceToText/app/src/main/):
+//   kotlin/          Kotlin application sources
+//   cpp/             JNI bridge + QNN SDK headers
+//   jniLibs/         Prebuilt Qualcomm QNN runtime .so files
+//   assets/          ONNX decoder models + BPE vocabulary
+//   libs/            ONNX Runtime AAR (download separately, see README)
+//   res/             Android resources
+// ============================================================
+
+package {
+    default_applicable_licenses: ["packages_inputmethods_QnnMoonshine_license"],
+}
+
+license {
+    name: "packages_inputmethods_QnnMoonshine_license",
+    visibility: [":__subpackages__"],
+    license_kinds: [
+        "SPDX-license-identifier-Apache-2.0",
+    ],
+    license_text: [
+        "NOTICE",
+    ],
+}
+
+// ------------------------------------------------------------
+// ONNX Runtime — prebuilt AAR from Maven Central 1.22.0
+// Download: https://repo1.maven.org/maven2/com/microsoft/onnxruntime/
+//             onnxruntime-android/1.22.0/onnxruntime-android-1.22.0.aar
+// Place at: libs/onnxruntime-android-1.22.0.aar
+// ------------------------------------------------------------
+android_library_import {
+    name: "qnnmoonshine-onnxruntime",
+    aars: ["libs/onnxruntime-android-1.22.0.aar"],
+    sdk_version: "current",
+}
+
+// ------------------------------------------------------------
+// JNI bridge — compiled from cpp/qnn_moonshine.cpp
+// Wraps the QNN HTP encoder .so via dlopen and exposes
+// initMoonshine / runEncoder / releaseMoonshine to Kotlin.
+// ------------------------------------------------------------
+cc_library_shared {
+    name: "libqnn_moonshine",
+
+    sdk_version: "current",
+    stl: "c++_static",
+    product_specific: true,
+
+    srcs: ["cpp/qnn_moonshine.cpp"],
+
+    local_include_dirs: [
+        "cpp",
+        "cpp/qnn_include/qnn_include",
+    ],
+    header_libs: ["jni_headers"],
+
+    shared_libs: [
+        "liblog",
+        "libandroid",
+        "libnativehelper",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-unused-parameter",
+    ],
+
+    target: {
+        android_arm:    { enabled: false },
+        android_x86:    { enabled: false },
+        android_x86_64: { enabled: false },
+    },
+}
+
+// ------------------------------------------------------------
+// Qualcomm QNN HTP prebuilt runtime libraries (arm64-v8a only)
+// Source: QNN_VoiceToText/app/src/main/jniLibs/arm64-v8a/
+// ------------------------------------------------------------
+cc_prebuilt_library_shared {
+    name: "libonnxruntime",
+    check_elf_files: false,
+    sdk_version: "current",
+    product_specific: true,
+    target: { android_arm64: { srcs: ["jniLibs/arm64-v8a/libonnxruntime.so"] } },
+}
+
+cc_prebuilt_library_shared {
+    name: "libonnxruntime4j_jni",
+    check_elf_files: false,
+    sdk_version: "current",
+    product_specific: true,
+    target: { android_arm64: { srcs: ["jniLibs/arm64-v8a/libonnxruntime4j_jni.so"] } },
+}
+
+cc_prebuilt_library_shared {
+    name: "libQnnHtp",
+    check_elf_files: false,
+    sdk_version: "current",
+    product_specific: true,
+    target: { android_arm64: { srcs: ["jniLibs/arm64-v8a/libQnnHtp.so"] } },
+}
+
+cc_prebuilt_library_shared {
+    name: "libQnnHtpPrepare",
+    check_elf_files: false,
+    sdk_version: "current",
+    product_specific: true,
+    target: { android_arm64: { srcs: ["jniLibs/arm64-v8a/libQnnHtpPrepare.so"] } },
+}
+
+cc_prebuilt_library_shared {
+    name: "libQnnHtpV68Skel",
+    check_elf_files: false,
+    sdk_version: "current",
+    product_specific: true,
+    strip: { none: true },
+    target: { android_arm64: { srcs: ["jniLibs/arm64-v8a/libQnnHtpV68Skel.so"] } },
+}
+
+cc_prebuilt_library_shared {
+    name: "libQnnHtpV68Stub",
+    check_elf_files: false,
+    sdk_version: "current",
+    product_specific: true,
+    target: { android_arm64: { srcs: ["jniLibs/arm64-v8a/libQnnHtpV68Stub.so"] } },
+}
+
+cc_prebuilt_library_shared {
+    name: "libQnnSystem",
+    check_elf_files: false,
+    sdk_version: "current",
+    product_specific: true,
+    target: { android_arm64: { srcs: ["jniLibs/arm64-v8a/libQnnSystem.so"] } },
+}
+
+cc_prebuilt_library_shared {
+    name: "libmoonshine_encoder_qnn_quant",
+    check_elf_files: false,
+    sdk_version: "current",
+    product_specific: true,
+    target: { android_arm64: { srcs: ["jniLibs/arm64-v8a/libmoonshine_encoder_qnn_quant.so"] } },
+}
+
+// ------------------------------------------------------------
+// QnnMoonshine application
+// ------------------------------------------------------------
+android_app {
+    name: "QnnMoonshine",
+
+    srcs: ["kotlin/**/*.kt"],
+
+    manifest: "AndroidManifest.xml",
+    resource_dirs: ["res"],
+    asset_dirs: ["assets"],
+
+    // Signed with the shared platform certificate so LatinIME (also shared)
+    // can bind to MoonshineRecognitionService without extra SELinux rules.
+    certificate: "shared",
+
+    // Product partition — matches LatinIME and LeanbackIME.
+    product_specific: true,
+
+    sdk_version: "current",
+    min_sdk_version: "31",  // FOREGROUND_SERVICE_MICROPHONE requires API 31+
+    target_sdk_version: "34",
+
+    static_libs: [
+        "androidx.core_core-ktx",
+        "androidx.appcompat_appcompat",
+        "androidx.lifecycle_lifecycle-runtime-ktx",
+        "kotlinx_coroutines_android",
+        "com.google.android.material_material",
+        "qnnmoonshine-onnxruntime",
+    ],
+
+    jni_libs: [
+        "libqnn_moonshine",
+        "libonnxruntime",
+        "libonnxruntime4j_jni",
+        "libQnnHtp",
+        "libQnnHtpPrepare",
+        "libQnnHtpV68Skel",
+        "libQnnHtpV68Stub",
+        "libQnnSystem",
+        "libmoonshine_encoder_qnn_quant",
+    ],
+
+    // Do not compress ONNX models — they are mmap'd at inference time.
+    aaptflags: [
+        "-0 .onnx",
+        "-0 .json",
+    ],
+
+    optimize: {
+        enabled: false,  // Keep class names intact for ORT reflection
+    },
+
+    required: [
+        "default-permissions-com.example.qnnmoonshine",
+        "privapp-permissions-com.example.qnnmoonshine",
+        "qnnmoonshine-sysconfig",
+    ],
+}
+
+// ------------------------------------------------------------
+// System configuration files
+// ------------------------------------------------------------
+
+// Pre-grant RECORD_AUDIO on first boot (no user prompt).
+// Mirrors: LatinIME/java/default-permissions-com.android.inputmethod.latin.xml
+prebuilt_etc {
+    name: "default-permissions-com.example.qnnmoonshine",
+    src: "default-permissions-com.example.qnnmoonshine.xml",
+    sub_dir: "default-permissions",
+    product_specific: true,
+}
+
+// Privileged permission whitelist for a product-partition system app.
+prebuilt_etc {
+    name: "privapp-permissions-com.example.qnnmoonshine",
+    src: "privapp-permissions-com.example.qnnmoonshine.xml",
+    sub_dir: "privapp-permissions",
+    product_specific: true,
+}
+
+// Registers MoonshineRecognitionService as the system-default recognizer
+// so SpeechRecognizer.createSpeechRecognizer(context) resolves to it.
+prebuilt_etc {
+    name: "qnnmoonshine-sysconfig",
+    src: "sysconfig/qnnmoonshine-default-recognizer.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}

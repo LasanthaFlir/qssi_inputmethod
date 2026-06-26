@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Pre-grants RECORD_AUDIO on first boot so the user is not prompted when
+    the mic key is tapped for the first time.
+
+    Installed to: /product/etc/default-permissions/
+    Mirrors: packages/inputmethods/LatinIME/java/default-permissions-com.android.inputmethod.latin.xml
+-->
+<exceptions>
+    <exception package="com.example.qnnmoonshine">
+        <permission name="android.permission.RECORD_AUDIO" fixed="false"/>
+    </exception>
+</exceptions>

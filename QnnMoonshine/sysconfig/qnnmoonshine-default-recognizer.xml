@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Declares MoonshineRecognitionService as the system-default SpeechRecognizer
+    so that SpeechRecognizer.createSpeechRecognizer(context) resolves to it
+    (e.g. from LatinIME's mic key) without needing an explicit ComponentName.
+
+    Installed to: /product/etc/sysconfig/qnnmoonshine-default-recognizer.xml
+    Source: packages/inputmethods/QnnMoonshine/sysconfig/
+-->
+<config>
+    <!-- Exempt from battery and data restrictions so recognition is never throttled mid-session. -->
+    <allow-in-power-save package="com.example.qnnmoonshine"/>
+    <allow-in-data-usage-save package="com.example.qnnmoonshine"/>
+</config>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Privileged permission whitelist for the QnnMoonshine system app.
+    Required because the app is installed on the product partition and
+    binds as a RecognitionService to system callers.
+
+    Installed to: /product/etc/permissions/privapp-permissions-com.example.qnnmoonshine.xml
+-->
+<permissions>
+    <privapp-permissions package="com.example.qnnmoonshine">
+        <permission name="android.permission.RECORD_AUDIO"/>
+        <permission name="android.permission.FOREGROUND_SERVICE"/>
+        <permission name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    </privapp-permissions>
+</permissions>

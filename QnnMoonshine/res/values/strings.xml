@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Moonshine ASR</string>
+
+    <!-- Header / status -->
+    <string name="status_idle">Tap “Enable voice-to-text” to load Moonshine models</string>
+    <string name="status_loading">Loading Moonshine speech models…</string>
+    <string name="status_ready">✅ Moonshine voice-to-text is enabled — use the mic or pick a WAV file</string>
+    <string name="status_ready_short">Ready</string>
+
+    <!-- Buttons -->
+    <string name="btn_enable">🎙️ Enable voice-to-text</string>
+    <string name="btn_enable_again">🔄 Reload models</string>
+    <string name="btn_pick">Pick WAV File</string>
+    <string name="btn_mic_start">🎤 Start Mic</string>
+    <string name="btn_mic_stop">⏹ Stop Mic</string>
+
+    <!-- Section labels -->
+    <string name="label_transcription">Transcription:</string>
+    <string name="subtitle_enable">One-time setup: loads the QNN/Hexagon decoder. Takes a few seconds.</string>
+
+    <!-- Settings UI -->
+    <string name="settings_title">Voice-to-text settings</string>
+    <string name="settings_summary">Enable Moonshine voice-to-text so other apps can use speech input.</string>
+    <string name="settings_btn_enable">Enable voice-to-text service</string>
+    <string name="settings_status_idle">Service not initialized yet</string>
+    <string name="settings_status_loading">Loading speech models…</string>
+    <string name="settings_status_ready">Voice-to-text service is enabled</string>
+    <string name="settings_status_error">Unable to enable voice-to-text service</string>
+    <string name="settings_mic_permission_required">Microphone permission is required</string>
+    <string name="menu_test">Test</string>
+</resources>
